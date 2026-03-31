@@ -1,305 +1,324 @@
 <!DOCTYPE html>
 <html>
-<head><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FunBet Simulator</title>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FunBet</title>
+
 <style>
 body {
-  margin: 0;
-  background: #0b0f1a;
-  color: white;
-  font-family: Arial;
+  margin:0;
+  background:#0b0f1a;
+  color:white;
+  font-family:Arial;
 }
 
-.container {
-  max-width: 420px;
-  margin: auto;
-}
-
+/* TOP BAR */
 .topbar {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px;
-  background: #111827;
+  display:flex;
+  justify-content:space-between;
+  padding:15px;
+  background:#111827;
 }
 
-.balance {
-  color: #22c55e;
-  font-weight: bold;
+/* PAGES */
+.page {display:none;padding:10px;}
+.page.active {display:block;}
+
+/* NAV */
+.nav {
+  position:fixed;
+  bottom:0;
+  width:100%;
+  display:flex;
+  background:#111827;
 }
-  </>css
-  html, body {
-  height: 100%;
-  overflow: hidden;
-  }
+.nav button {
+  flex:1;
+  padding:15px;
+  background:none;
+  border:none;
+  color:white;
+}
 
-/* AVIATOR BOX */
-.aviator-box {
-  <div class="container">
+/* HOME CARDS */
+.card {
+  background:#111827;
+  padding:15px;
+  margin:10px 0;
+  border-radius:10px;
+  cursor:pointer;
+}
 
-<div class="topbar">
-  <span>FunBet</span>
-  <span class="balance">$<span id="balance">1000</span></span>
-</div>
+/* AVIATOR */
+.game-box {
+  position:relative;
+  height:250px;
+  border-radius:15px;
+  overflow:hidden;
+  background:radial-gradient(circle at bottom,#0f172a,#020617);
+}
 
-<div class="history" id="history"></div>
+canvas {
+  position:absolute;
+  width:100%;
+  height:100%;
+}
 
-<div class="aviator-box">
-  <div class="multiplier" id="multiplier">1.00x</div>
-
-  <div class="players">
-    <img src="https://i.pravatar.cc/30">
-    <img src="https://i.pravatar.cc/31">
-    <img src="https://i.pravatar.cc/32">
-    <span id="players">500</span>
-  </div>
-</div>
-
-<div class="bet-panel">
-  <input id="betAmount" type="number" value="1">
-  <button class="bet-btn" onclick="startGame()">BET</button>
-  <button class="bet-btn" onclick="cashout()">CASHOUT</button>
-</div>
-
-</div>
 .multiplier {
- interval = setInterval(() => {
-  multiplier *= 1.01;
-  document.getElementById("multiplier").innerText =
-    multiplier.toFixed(2) + "x";
+  position:absolute;
+  top:20px;
+  width:100%;
+  text-align:center;
+  font-size:40px;
+  font-weight:bold;
+  text-shadow:0 0 10px lime;
+}
 
-  if (Math.random() < 0.015) {
-    clearInterval(interval);
-    playing = false;
-
-    history.push(multiplier);
-    updateHistory();
-
-    alert("Crashed at " + multiplier.toFixed(2));
-  }
-}, 100);
-/* HISTORY */
-.history {
-  function updateHistory() {
-  let box = document.getElementById("history");
-  box.innerHTML = "";
-
-  history.slice(-10).reverse().forEach(h => {
-    let span = document.createElement("span");
-    span.innerText = h.toFixed(2) + "x";
-    box.appendChild(span);
-  });
-  }
-.history span {
-  color: #60a5fa;
+.plane {
+  position:absolute;
+  font-size:24px;
 }
 
 /* BET PANEL */
-.bet-panel {
-  background: #111827;
-  margin: 10px;
-  padding: 15px;
-  border-radius: 15px;
+.bet-card {
+  background:#111827;
+  padding:10px;
+  border-radius:10px;
+  margin-top:10px;
+}
+.bet-card button {
+  width:100%;
+  padding:10px;
+  background:#22c55e;
+  border:none;
+  margin-top:5px;
 }
 
-.bet-btn {
-  background: #22c55e;
-  border: none;
-  padding: 15px;
-  width: 100%;
-  font-size: 20px;
-  border-radius: 10px;
+/* HISTORY */
+.history {
+  display:flex;
+  overflow:auto;
+  gap:10px;
 }
+.history span {color:#60a5fa;}
 
-/* PLAYERS */
-.players {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+/* LIVE BETS */
+.livebets {
+  background:#020617;
+  padding:10px;
+  margin-top:10px;
+  height:120px;
+  overflow:auto;
+  border-radius:10px;
 }
-
-.players img {
-  width: 25px;
-  border-radius: 50%;
+.livebets div {
+  font-size:12px;
+  margin-bottom:5px;
 }
+.win {color:#22c55e;}
+.lose {color:red;}
 </style>
 </head>
 
 <body>
 
-<div class="navbar">
-<h2>FunBet</h2>
-<div>Balance: $<span id="balance">1000</span></div>
-<p>Online: <span id="players"></span></p>
+<div class="topbar">
+  <h3>FunBet</h3>
+  <span>$<span id="balance">1000</span></span>
 </div>
 
-<div>
-<button onclick="openPage('aviator')">Aviator</button>
-<button onclick="openPage('slots')">Slots</button>
-<button onclick="openPage('deposit')">Deposit</button>
-<button onclick="openPage('withdraw')">Withdraw</button>
-<button onclick="openPage('dashboard')">Account</button>
+<!-- HOME -->
+<div id="home" class="page active">
+  <h2>🎮 Games</h2>
+
+  <div class="card" onclick="openPage('aviator')">
+    ✈️ Aviator Game
+  </div>
+
+  <div class="card">
+    🎰 Slots (coming soon)
+  </div>
+
+  <div class="card">
+    ⚽ Sports (coming soon)
+  </div>
 </div>
 
 <!-- AVIATOR -->
-<div id="aviator" class="page active">
-<h1>Aviator ✈️</h1>
-<h2 id="multiplier">1.00x</h2>
+<div id="aviator" class="page">
 
-<h3 id="signalBox">AI Signal will appear here</h3>
-<button onclick="generateSignal()">Get AI Signal</button>
+<div class="history" id="history"></div>
 
-<input id="betAmount" type="number" placeholder="Bet">
-<button onclick="startGame()">Start</button>
-<button onclick="cashout()">Cashout</button>
+<div class="game-box">
+  <canvas id="graph"></canvas>
+  <div class="multiplier" id="multiplier">1.00x</div>
+  <div class="plane" id="plane">✈️</div>
 </div>
 
-<!-- SLOTS -->
-<div id="slots" class="page">
-<h1>Slots 🎰</h1>
-<h2 id="slotResult">🍒 🍋 🍊</h2>
-<input id="slotBet" type="number">
-<button onclick="spinSlots()">Spin</button>
+<div class="bet-card">
+  <input id="betAmount" type="number" value="1">
+  <input id="autoCash" type="number" placeholder="Auto cashout (2.0)">
+  <button onclick="startGame()">BET</button>
+  <button onclick="cashout()">CASH OUT</button>
 </div>
 
-<!-- DEPOSIT -->
-<div id="deposit" class="page">
-<h1>Deposit</h1>
-<input id="dep" type="number">
-<button onclick="deposit()">Deposit</button>
+<!-- LIVE BETS FEED -->
+<div class="livebets" id="livebets"></div>
+
 </div>
 
-<!-- WITHDRAW -->
-<div id="withdraw" class="page">
-<h1>Withdraw</h1>
-<input id="wit" type="number">
-<button onclick="withdraw()">Withdraw</button>
+<!-- NAV -->
+<div class="nav">
+  <button onclick="openPage('home')">Home</button>
+  <button onclick="openPage('aviator')">Aviator</button>
 </div>
 
-<!-- DASHBOARD -->
-<div id="dashboard" class="page">
-<h1>Account</h1>
-<input id="editBal" type="number">
-<button onclick="setBalance()">Update Balance</button>
-</div>
-
-<div id="chatBox"><div id="messages"></div></div>
-
-<audio id="winSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="engineSound" src="https://www.soundjay.com/transportation/sounds/airplane-01.mp3"></audio>
+<audio id="crashSound" src="https://www.soundjay.com/button/sounds/beep-10.mp3"></audio>
 
 <script>
-let balance = localStorage.getItem("balance") || 1000;
-let multiplier=1, interval, playing=false;
-let history=[];
+let balance=1000;
+let multiplier=1,interval,playing=false;
+let history=[],points=[];
 
-document.getElementById("balance").innerText=balance;
-
+/* NAV */
 function openPage(p){
-document.querySelectorAll(".page").forEach(e=>e.classList.remove("active"));
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
 document.getElementById(p).classList.add("active");
 }
 
+/* BALANCE */
 function updateBalance(a){
-balance=Number(balance)+a;
-localStorage.setItem("balance",balance);
-document.getElementById("balance").innerText=balance;
+balance+=a;
+document.getElementById("balance").innerText=balance.toFixed(2);
 }
 
-function setBalance(){
-balance=document.getElementById("editBal").value;
-updateBalance(0);
+/* CANVAS */
+let canvas=document.getElementById("graph");
+let ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=canvas.offsetWidth;
+canvas.height=canvas.offsetHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+/* DRAW GRAPH */
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.beginPath();
+ctx.strokeStyle="lime";
+ctx.shadowColor="lime";
+ctx.shadowBlur=10;
+
+points.forEach((p,i)=>{
+let x=i*5;
+let y=canvas.height-p;
+i==0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+});
+ctx.stroke();
 }
 
-function deposit(){updateBalance(Number(dep.value));}
-function withdraw(){
-let a=Number(wit.value);
-if(a<=balance){updateBalance(-a);alert("Processed");}
+/* HISTORY */
+function updateHistory(){
+let box=document.getElementById("history");
+box.innerHTML="";
+history.slice(-10).reverse().forEach(h=>{
+let s=document.createElement("span");
+s.innerText=h.toFixed(2)+"x";
+box.appendChild(s);
+});
 }
 
-/* AVIATOR */
+/* LIVE BETS */
+let names=["Alex","John","Mike","Sarah","Emma","Chris"];
+function addLiveBet(){
+let feed=document.getElementById("livebets");
+
+let name=names[Math.floor(Math.random()*names.length)];
+let bet=(Math.random()*10).toFixed(2);
+let win=Math.random()>0.5;
+
+let div=document.createElement("div");
+div.className=win?"win":"lose";
+
+div.innerText=`${name} bet $${bet} ${win?"won":"lost"}`;
+
+feed.prepend(div);
+}
+setInterval(addLiveBet,2000);
+
+/* GAME */
 function startGame(){
 let bet=Number(betAmount.value);
 if(bet>balance)return alert("No balance");
 
 updateBalance(-bet);
-multiplier=1;playing=true;
+multiplier=1;points=[];playing=true;
+
+engineSound.play();
 
 interval=setInterval(()=>{
-multiplier+=Math.random()*0.05;
-document.getElementById("multiplier").innerText=multiplier.toFixed(2)+"x";
+multiplier*=1.01;
 
-if(Math.random()<0.02){
+document.getElementById("multiplier").innerText=
+multiplier.toFixed(2)+"x";
+
+let h=multiplier*20;
+points.push(h);
+draw();
+
+let plane=document.getElementById("plane");
+plane.style.left=(points.length*5)+"px";
+plane.style.top=(canvas.height-h)+"px";
+
+/* AUTO CASHOUT */
+let auto=Number(autoCash.value);
+if(auto && multiplier>=auto){
+cashout();
+}
+
+/* CRASH */
+if(Math.random()<0.015){
 clearInterval(interval);
 playing=false;
+
+engineSound.pause();
+crashSound.play();
+
+ctx.strokeStyle="red";
+draw();
+
 history.push(multiplier);
-alert("Crashed at "+multiplier.toFixed(2));
+updateHistory();
+
+alert("💥 Crashed at "+multiplier.toFixed(2));
 }
+
 },100);
 }
 
+/* CASHOUT */
 function cashout(){
 if(!playing)return;
+
 clearInterval(interval);
 playing=false;
+
+engineSound.pause();
 
 let bet=Number(betAmount.value);
 let win=bet*multiplier;
 
+updateBalance(win);
+
 history.push(multiplier);
-updateBalance(win);
-document.getElementById("winSound").play();
+updateHistory();
+
+alert("✅ You won "+win.toFixed(2));
 }
-
-/* SLOTS */
-function spinSlots(){
-let s=["🍒","🍋","🍊","💎","7️⃣"];
-let bet=Number(slotBet.value);
-
-if(bet>balance)return;
-updateBalance(-bet);
-
-let r=[s[Math.floor(Math.random()*5)],s[Math.floor(Math.random()*5)],s[Math.floor(Math.random()*5)]];
-slotResult.innerText=r.join(" ");
-
-if(r[0]==r[1]&&r[1]==r[2]){
-let win=bet*5;
-updateBalance(win);
-winSound.play();
-}
-}
-
-/* AI SIGNAL */
-function generateSignal(){
-let trend=0;
-history.slice(-5).forEach(v=>{if(v>2)trend++;else trend--;});
-
-let conf=Math.floor(Math.random()*20+80);
-let msg="";
-
-if(trend>1) msg="🔥 Strong: 2x+";
-else if(trend<-1) msg="⚠️ Safe: 1.3x";
-else msg="🎯 Medium: 1.5x";
-
-signalBox.innerText=msg+" ("+conf+"%)";
-}
-
-/* FAKE CHAT */
-let msgs=["Won big!","Crash soon!","Easy win","Lost again 😭"];
-setInterval(()=>{
-let d=document.createElement("div");
-d.innerText=msgs[Math.floor(Math.random()*msgs.length)];
-messages.appendChild(d);
-},3000);
-
-/* ONLINE USERS */
-setInterval(()=>{
-players.innerText=Math.floor(Math.random()*5000+1000);
-},2000);
 </script>
 
 </body>
-</html>
-
-<a href="https://t.me/funbet_ai_signals_bot" target="_blank">
-  🤖 Open AI Signal Bot
-  </a>
-  
+  </html>
