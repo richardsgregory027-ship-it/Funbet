@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>FunBet Simulator</title>
+<style>
+body {background:#0f172a;color:white;font-family:Arial;text-align:center;}
+.navbar {display:flex;justify-content:space-between;padding:10px;background:#020617;}
+button {margin:5px;padding:10px;background:#22c55e;border:none;color:white;}
+.page {display:none;padding:20px;}
+.active {display:block;}
+#chatBox {position:fixed;bottom:10px;right:10px;background:#020617;width:200px;height:200px;overflow:auto;}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<h2>FunBet</h2>
+<div>Balance: $<span id="balance">1000</span></div>
+<p>Online: <span id="players"></span></p>
+</div>
+
+<div>
+<button onclick="openPage('aviator')">Aviator</button>
+<button onclick="openPage('slots')">Slots</button>
+<button onclick="openPage('deposit')">Deposit</button>
+<button onclick="openPage('withdraw')">Withdraw</button>
+<button onclick="openPage('dashboard')">Account</button>
+</div>
+
+<!-- AVIATOR -->
+<div id="aviator" class="page active">
+<h1>Aviator ✈️</h1>
+<h2 id="multiplier">1.00x</h2>
+
+<h3 id="signalBox">AI Signal will appear here</h3>
+<button onclick="generateSignal()">Get AI Signal</button>
+
+<input id="betAmount" type="number" placeholder="Bet">
+<button onclick="startGame()">Start</button>
+<button onclick="cashout()">Cashout</button>
+</div>
+
+<!-- SLOTS -->
+<div id="slots" class="page">
+<h1>Slots 🎰</h1>
+<h2 id="slotResult">🍒 🍋 🍊</h2>
+<input id="slotBet" type="number">
+<button onclick="spinSlots()">Spin</button>
+</div>
+
+<!-- DEPOSIT -->
+<div id="deposit" class="page">
+<h1>Deposit</h1>
+<input id="dep" type="number">
+<button onclick="deposit()">Deposit</button>
+</div>
+
+<!-- WITHDRAW -->
+<div id="withdraw" class="page">
+<h1>Withdraw</h1>
+<input id="wit" type="number">
+<button onclick="withdraw()">Withdraw</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page">
+<h1>Account</h1>
+<input id="editBal" type="number">
+<button onclick="setBalance()">Update Balance</button>
+</div>
+
+<div id="chatBox"><div id="messages"></div></div>
+
+<audio id="winSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<script>
+let balance = localStorage.getItem("balance") || 1000;
+let multiplier=1, interval, playing=false;
+let history=[];
+
+document.getElementById("balance").innerText=balance;
+
+function openPage(p){
+document.querySelectorAll(".page").forEach(e=>e.classList.remove("active"));
+document.getElementById(p).classList.add("active");
+}
+
+function updateBalance(a){
+balance=Number(balance)+a;
+localStorage.setItem("balance",balance);
+document.getElementById("balance").innerText=balance;
+}
+
+function setBalance(){
+balance=document.getElementById("editBal").value;
+updateBalance(0);
+}
+
+function deposit(){updateBalance(Number(dep.value));}
+function withdraw(){
+let a=Number(wit.value);
+if(a<=balance){updateBalance(-a);alert("Processed");}
+}
+
+/* AVIATOR */
+function startGame(){
+let bet=Number(betAmount.value);
+if(bet>balance)return alert("No balance");
+
+updateBalance(-bet);
+multiplier=1;playing=true;
+
+interval=setInterval(()=>{
+multiplier+=Math.random()*0.05;
+document.getElementById("multiplier").innerText=multiplier.toFixed(2)+"x";
+
+if(Math.random()<0.02){
+clearInterval(interval);
+playing=false;
+history.push(multiplier);
+alert("Crashed at "+multiplier.toFixed(2));
+}
+},100);
+}
+
+function cashout(){
+if(!playing)return;
+clearInterval(interval);
+playing=false;
+
+let bet=Number(betAmount.value);
+let win=bet*multiplier;
+
+history.push(multiplier);
+updateBalance(win);
+document.getElementById("winSound").play();
+}
+
+/* SLOTS */
+function spinSlots(){
+let s=["🍒","🍋","🍊","💎","7️⃣"];
+let bet=Number(slotBet.value);
+
+if(bet>balance)return;
+updateBalance(-bet);
+
+let r=[s[Math.floor(Math.random()*5)],s[Math.floor(Math.random()*5)],s[Math.floor(Math.random()*5)]];
+slotResult.innerText=r.join(" ");
+
+if(r[0]==r[1]&&r[1]==r[2]){
+let win=bet*5;
+updateBalance(win);
+winSound.play();
+}
+}
+
+/* AI SIGNAL */
+function generateSignal(){
+let trend=0;
+history.slice(-5).forEach(v=>{if(v>2)trend++;else trend--;});
+
+let conf=Math.floor(Math.random()*20+80);
+let msg="";
+
+if(trend>1) msg="🔥 Strong: 2x+";
+else if(trend<-1) msg="⚠️ Safe: 1.3x";
+else msg="🎯 Medium: 1.5x";
+
+signalBox.innerText=msg+" ("+conf+"%)";
+}
+
+/* FAKE CHAT */
+let msgs=["Won big!","Crash soon!","Easy win","Lost again 😭"];
+setInterval(()=>{
+let d=document.createElement("div");
+d.innerText=msgs[Math.floor(Math.random()*msgs.length)];
+messages.appendChild(d);
+},3000);
+
+/* ONLINE USERS */
+setInterval(()=>{
+players.innerText=Math.floor(Math.random()*5000+1000);
+},2000);
+</script>
+
+</body>
+</html>
+
+<a href="https://t.me/funbet_ai_signals_bot" target="_blank">
+  🤖 Open AI Signal Bot
+  </a>
+  
