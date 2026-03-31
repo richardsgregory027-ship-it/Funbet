@@ -1,14 +1,126 @@
 <!DOCTYPE html>
 <html>
-<head>
+<head><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FunBet Simulator</title>
 <style>
-body {background:#0f172a;color:white;font-family:Arial;text-align:center;}
-.navbar {display:flex;justify-content:space-between;padding:10px;background:#020617;}
-button {margin:5px;padding:10px;background:#22c55e;border:none;color:white;}
-.page {display:none;padding:20px;}
-.active {display:block;}
-#chatBox {position:fixed;bottom:10px;right:10px;background:#020617;width:200px;height:200px;overflow:auto;}
+body {
+  margin: 0;
+  background: #0b0f1a;
+  color: white;
+  font-family: Arial;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  background: #111827;
+}
+
+.balance {
+  color: #22c55e;
+  font-weight: bold;
+}
+  </>css
+  html, body {
+  height: 100%;
+  overflow: hidden;
+  }
+
+/* AVIATOR BOX */
+.aviator-box {
+  <div class="container">
+
+<div class="topbar">
+  <span>FunBet</span>
+  <span class="balance">$<span id="balance">1000</span></span>
+</div>
+
+<div class="history" id="history"></div>
+
+<div class="aviator-box">
+  <div class="multiplier" id="multiplier">1.00x</div>
+
+  <div class="players">
+    <img src="https://i.pravatar.cc/30">
+    <img src="https://i.pravatar.cc/31">
+    <img src="https://i.pravatar.cc/32">
+    <span id="players">500</span>
+  </div>
+</div>
+
+<div class="bet-panel">
+  <input id="betAmount" type="number" value="1">
+  <button class="bet-btn" onclick="startGame()">BET</button>
+  <button class="bet-btn" onclick="cashout()">CASHOUT</button>
+</div>
+
+</div>
+.multiplier {
+ interval = setInterval(() => {
+  multiplier *= 1.01;
+  document.getElementById("multiplier").innerText =
+    multiplier.toFixed(2) + "x";
+
+  if (Math.random() < 0.015) {
+    clearInterval(interval);
+    playing = false;
+
+    history.push(multiplier);
+    updateHistory();
+
+    alert("Crashed at " + multiplier.toFixed(2));
+  }
+}, 100);
+/* HISTORY */
+.history {
+  function updateHistory() {
+  let box = document.getElementById("history");
+  box.innerHTML = "";
+
+  history.slice(-10).reverse().forEach(h => {
+    let span = document.createElement("span");
+    span.innerText = h.toFixed(2) + "x";
+    box.appendChild(span);
+  });
+  }
+.history span {
+  color: #60a5fa;
+}
+
+/* BET PANEL */
+.bet-panel {
+  background: #111827;
+  margin: 10px;
+  padding: 15px;
+  border-radius: 15px;
+}
+
+.bet-btn {
+  background: #22c55e;
+  border: none;
+  padding: 15px;
+  width: 100%;
+  font-size: 20px;
+  border-radius: 10px;
+}
+
+/* PLAYERS */
+.players {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.players img {
+  width: 25px;
+  border-radius: 50%;
+}
 </style>
 </head>
 
